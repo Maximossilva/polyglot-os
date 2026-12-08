@@ -6,6 +6,9 @@ const state = {
   content: { vocabulary: [], interviews: [], readings: [] },
   srs: {}, // { [trackId]: { [cardId]: { interval, easeFactor, repetitions, nextReview } } }
   customCards: {}, // { [trackId]: [ { id, term, phonetic, category, definition, example } ] }
+  watchWords: {}, // { [trackId]: [ "word1", ... ] }
+  selectedWord: "",
+  selectedWordData: null,
   todayDate: new Date().toISOString().slice(0, 10),
   todayMinutes: 0,
   timerMode: "1500", // seconds string or "free"
@@ -28,6 +31,7 @@ function loadPersistedState() {
     if (saved.activeTrackId) state.activeTrackId = saved.activeTrackId;
     if (saved.srs) state.srs = saved.srs;
     if (saved.customCards) state.customCards = saved.customCards;
+    if (saved.watchWords) state.watchWords = saved.watchWords;
     if (saved.todayDate === state.todayDate && typeof saved.todayMinutes === "number") {
       state.todayMinutes = saved.todayMinutes;
     }
@@ -44,6 +48,7 @@ function savePersistedState() {
         activeTrackId: state.activeTrackId,
         srs: state.srs,
         customCards: state.customCards,
+        watchWords: state.watchWords,
         todayDate: state.todayDate,
         todayMinutes: state.todayMinutes,
       })
@@ -314,25 +319,31 @@ function renderReadingsSidebar() {
   list.querySelectorAll(".reading-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       const item = items[Number(btn.dataset.idx)];
-      renderArticleReader(item.title, item.paragraphs || [item.summary], `${item.level || "C1"} • Curado`);
+      renderArticleReader(item.title, item.paragraphs || [item.summary], `${item.level || "C1"} • Curado`, item.questions || []);
     });
   });
 
   if (items[0]) {
-    renderArticleReader(items[0].title, items[0].paragraphs || [items[0].summary], `${items[0].level || "C1"} • Curado`);
+    renderArticleReader(items[0].title, items[0].paragraphs || [items[0].summary], `${items[0].level || "C1"} • Curado`, items[0].questions || []);
   }
 }
 
-function renderArticleReader(title, paragraphs, metaLabel) {
+function renderArticleReader(title, paragraphs, metaLabel, questions = []) {
   document.getElementById("readerTitle").textContent = title;
   document.getElementById("readerMeta").textContent = metaLabel;
   const container = document.getElementById("readerParagraphs");
+  const watchList = (state.watchWords[state.activeTrackId] || []).map((w) => w.toLowerCase());
 
   container.innerHTML = paragraphs
     .map((p, idx) => {
       const tokens = p
         .split(/(\s+)/)
-        .map((tok) => (/^[A-Za-z'-]{3,}$/.test(tok) ? `<span class="word-token" data-word="${tok}">${tok}</span>` : tok))
+        .map((tok) => {
+          if (!/^[A-Za-z'-]{3,}$/.test(tok)) return tok;
+          const clean = tok.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "").toLowerCase();
+          const cls = watchList.includes(clean) ? "word-token word-yellow" : "word-token";
+          return `<span class="${cls}" data-word="${tok}">${tok}</span>`;
+        })
         .join("");
       return `
         <div class="reader-paragraph">
@@ -347,11 +358,128 @@ function renderArticleReader(title, paragraphs, metaLabel) {
   });
 
   container.querySelectorAll(".word-token").forEach((span) => {
-    span.addEventListener("click", () => saveWordToAnki(span.dataset.word));
+    span.addEventListener("click", () => openWordPopover(span.dataset.word));
+  });
+
+  renderComprehensionQuestions(questions);
+}
+
+function openWordPopover(rawWord) {
+  const clean = rawWord.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
+  if (!clean) return;
+  state.selectedWord = clean;
+  state.selectedWordData = null;
+
+  document.getElementById("popoverWordTitle").textContent = clean;
+  document.getElementById("popoverDefineBox").classList.add("hidden");
+  document.getElementById("wordPopover").classList.remove("hidden");
+}
+
+function markWordYellow() {
+  const word = state.selectedWord;
+  if (!word) return;
+  if (!state.watchWords[state.activeTrackId]) state.watchWords[state.activeTrackId] = [];
+  const list = state.watchWords[state.activeTrackId];
+  if (!list.some((w) => w.toLowerCase() === word.toLowerCase())) {
+    list.push(word);
+    savePersistedState();
+  }
+  document.querySelectorAll(".word-token").forEach((el) => {
+    const clean = el.dataset.word.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "").toLowerCase();
+    if (clean === word.toLowerCase()) el.classList.add("word-yellow");
+  });
+  document.getElementById("wordPopover").classList.add("hidden");
+}
+
+async function defineWordRed() {
+  const word = state.selectedWord;
+  if (!word) return;
+  const box = document.getElementById("popoverDefineBox");
+  box.classList.remove("hidden");
+  document.getElementById("popoverPhonetic").textContent = "Consultando diccionario...";
+  document.getElementById("popoverDefInput").value = "";
+  document.getElementById("popoverExample").textContent = "";
+
+  try {
+    const res = await fetch(`/api/define?word=${encodeURIComponent(word)}`);
+    const data = await res.json();
+    state.selectedWordData = data;
+    document.getElementById("popoverPhonetic").textContent = `${data.phonetic || ""} ${data.partOfSpeech ? `(${data.partOfSpeech})` : ""}`.trim();
+    document.getElementById("popoverDefInput").value = data.definition || "";
+    document.getElementById("popoverExample").textContent = data.example ? `Ej: "${data.example}"` : "";
+  } catch {
+    document.getElementById("popoverPhonetic").textContent = "Error consultando diccionario";
+  }
+}
+
+function sendPopoverWordToAnki() {
+  const word = state.selectedWord;
+  if (!word) return;
+  const customDef = document.getElementById("popoverDefInput").value.trim() || "Palabra capturada durante lectura técnica.";
+  const data = state.selectedWordData || {};
+  saveWordToAnki(word, data.phonetic || "Reading Capture", customDef, data.example || `Review "${word}" in context.`);
+  document.getElementById("wordPopover").classList.add("hidden");
+}
+
+function renderComprehensionQuestions(questions) {
+  const section = document.getElementById("comprehensionSection");
+  const container = document.getElementById("comprehensionQuestions");
+  if (!questions || !questions.length) {
+    section.classList.add("hidden");
+    container.innerHTML = "";
+    return;
+  }
+
+  section.classList.remove("hidden");
+  container.innerHTML = questions
+    .map(
+      (q, idx) => `
+      <div class="comp-item" data-qidx="${idx}">
+        <p style="font-weight: 600; margin-bottom: 8px;">${idx + 1}. ${q.question}</p>
+        <textarea class="transcript-box comp-input" rows="3" placeholder="Escribe tu respuesta en inglés (C1)..."></textarea>
+        <button class="btn btn-primary btn-sm comp-eval-btn" data-idx="${idx}">Evaluar respuesta</button>
+        <div class="comp-feedback hidden" id="compFeedback-${idx}"></div>
+      </div>`
+    )
+    .join("");
+
+  container.querySelectorAll(".comp-eval-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      const itemEl = container.querySelector(`.comp-item[data-qidx="${idx}"]`);
+      const answer = itemEl.querySelector(".comp-input").value;
+      evaluateWritingC1(questions[idx], answer, idx);
+    });
   });
 }
 
-function saveWordToAnki(rawWord) {
+function evaluateWritingC1(q, answer, idx) {
+  const lower = answer.toLowerCase();
+  const concepts = q.expected_concepts || [];
+  const covered = concepts.filter((c) => lower.includes(c.toLowerCase()));
+  const missed = concepts.filter((c) => !lower.includes(c.toLowerCase()));
+
+  const c1Markers = ["however", "whereas", "therefore", "consequently", "moreover", "trade-off", "resilient", "ensures", "allows", "prevents", "because", "although"];
+  const usedC1 = c1Markers.filter((m) => lower.includes(m));
+
+  const fb = document.getElementById(`compFeedback-${idx}`);
+  fb.classList.remove("hidden");
+  fb.innerHTML = `
+    <p><strong>Precisión conceptual:</strong> ${covered.length}/${concepts.length} conceptos cubiertos
+      ${covered.length ? `(<span style="color: var(--success)">${covered.join(", ")}</span>)` : ""}
+      ${missed.length ? `• Faltaron: <span style="color: var(--danger)">${missed.join(", ")}</span>` : ""}
+    </p>
+    <p style="margin-top: 6px;"><strong>Nivel C1:</strong> ${usedC1.length ? `Conectores/vocabulario avanzado detectado: <em>${usedC1.join(", ")}</em>` : "Intenta usar conectores C1 (e.g. <em>whereas, therefore, ensures</em>)."}</p>
+    <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+      <strong>Respuesta Modelo C1:</strong>
+      <p class="muted" style="margin: 4px 0 8px;">${q.model_answer_c1}</p>
+      <button class="btn btn-secondary btn-sm comp-tts-btn">Escuchar Modelo (TTS)</button>
+    </div>
+  `;
+  fb.querySelector(".comp-tts-btn").addEventListener("click", () => speakText(q.model_answer_c1));
+}
+
+function saveWordToAnki(rawWord, phonetic = "Reading Capture", definition = "Palabra capturada durante lectura técnica.", example = "") {
   const clean = rawWord.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
   if (!clean) return;
   if (!state.customCards[state.activeTrackId]) state.customCards[state.activeTrackId] = [];
@@ -361,10 +489,10 @@ function saveWordToAnki(rawWord) {
     state.customCards[state.activeTrackId].unshift({
       id: `custom-${Date.now()}`,
       term: clean,
-      phonetic: "Guardada desde Lectura",
+      phonetic,
       category: "Reading Capture",
-      definition: "Palabra capturada durante lectura técnica.",
-      example: `Review "${clean}" in context.`,
+      definition,
+      example: example || `Review "${clean}" in context.`,
     });
     savePersistedState();
     renderNextCard();
@@ -505,6 +633,13 @@ function setupEvents() {
   document.getElementById("speechTranscript").addEventListener("input", (e) => updateSpeechMetrics(e.target.value));
 
   document.getElementById("urlExtractForm").addEventListener("submit", handleUrlExtract);
+
+  document.getElementById("popoverCloseBtn").addEventListener("click", () => {
+    document.getElementById("wordPopover").classList.add("hidden");
+  });
+  document.getElementById("popoverYellowBtn").addEventListener("click", markWordYellow);
+  document.getElementById("popoverRedBtn").addEventListener("click", defineWordRed);
+  document.getElementById("popoverSendAnkiBtn").addEventListener("click", sendPopoverWordToAnki);
 }
 
 async function init() {

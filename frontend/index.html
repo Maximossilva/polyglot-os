@@ -169,7 +169,32 @@
             </div>
             <h3 id="readerTitle" style="margin-bottom: 14px;">—</h3>
             <div id="readerParagraphs" class="reader-paragraphs"></div>
+
+            <!-- Comprensión Activa y Writing C1 -->
+            <section id="comprehensionSection" class="comprehension-section hidden">
+              <hr class="divider" />
+              <h4 style="margin-bottom: 12px;">Comprensión Activa &amp; Writing C1</h4>
+              <div id="comprehensionQuestions" class="comprehension-list"></div>
+            </section>
           </article>
+        </div>
+
+        <!-- Popover Semáforo de Palabras -->
+        <div id="wordPopover" class="word-popover card hidden" role="dialog" aria-label="Semáforo de palabras">
+          <div class="flashcard-meta" style="margin-bottom: 10px;">
+            <strong id="popoverWordTitle" style="font-size: 1.05rem;">—</strong>
+            <button id="popoverCloseBtn" class="btn btn-ghost btn-sm">Cerrar</button>
+          </div>
+          <div class="popover-actions">
+            <button id="popoverYellowBtn" class="btn btn-warning btn-sm">Amarillo: Duda / Contexto</button>
+            <button id="popoverRedBtn" class="btn btn-danger btn-sm">Rojo: No la conozco</button>
+          </div>
+          <div id="popoverDefineBox" class="popover-define-box hidden">
+            <p id="popoverPhonetic" class="muted" style="font-size: 0.85rem;"></p>
+            <textarea id="popoverDefInput" class="transcript-box" rows="2" style="margin: 8px 0;"></textarea>
+            <p id="popoverExample" class="muted" style="font-size: 0.85rem; margin-bottom: 10px;"></p>
+            <button id="popoverSendAnkiBtn" class="btn btn-primary btn-sm">Mandar a Anki SRS</button>
+          </div>
         </div>
       </section>
     </main>

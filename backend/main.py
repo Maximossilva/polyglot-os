@@ -17,6 +17,7 @@ CONTENT_DIR = BASE_DIR / "content"
 FRONTEND_DIR = BASE_DIR / "frontend"
 CACHE_AUDIO_DIR = Path(__file__).resolve().parent / "cache_audio"
 CACHE_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+DEFINE_CACHE: dict[str, dict] = {}
 
 app = FastAPI(title="Polyglot OS API", version="0.2.0")
 
@@ -145,6 +146,54 @@ async def extract_url(req: ExtractURLRequest):
         "reading_time_min": max(1, round(word_count / 200)),
         "paragraphs": paragraphs[:60],
     }
+
+
+@app.get("/api/define")
+async def define_word(word: str):
+    clean = re.sub(r"[^a-zA-Z'-]", "", word).strip().lower()
+    if not clean:
+        raise HTTPException(status_code=400, detail="Palabra inválida.")
+
+    if clean in DEFINE_CACHE:
+        return DEFINE_CACHE[clean]
+
+    fallback = {
+        "word": clean,
+        "phonetic": "",
+        "partOfSpeech": "tech / custom",
+        "definition": "No se encontró en el diccionario público (posible jerga técnica). Puedes editar esta definición manualmente.",
+        "example": f"We discussed {clean} during the architecture review.",
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.get(f"https://api.dictionaryapi.dev/api/v2/entries/en/{clean}")
+            if resp.status_code != 200:
+                DEFINE_CACHE[clean] = fallback
+                return fallback
+            data = resp.json()
+            entry = data[0] if isinstance(data, list) and data else {}
+            phonetic = entry.get("phonetic") or ""
+            if not phonetic and entry.get("phonetics"):
+                phonetic = next((p.get("text", "") for p in entry["phonetics"] if p.get("text")), "")
+
+            meanings = entry.get("meanings") or []
+            first_meaning = meanings[0] if meanings else {}
+            part_of_speech = first_meaning.get("partOfSpeech", "")
+            defs = first_meaning.get("definitions") or []
+            first_def = defs[0] if defs else {}
+
+            result = {
+                "word": entry.get("word", clean),
+                "phonetic": phonetic,
+                "partOfSpeech": part_of_speech,
+                "definition": first_def.get("definition") or fallback["definition"],
+                "example": first_def.get("example") or fallback["example"],
+            }
+            DEFINE_CACHE[clean] = result
+            return result
+    except Exception:
+        return fallback
 
 
 if FRONTEND_DIR.exists():

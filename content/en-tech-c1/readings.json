@@ -8,6 +8,23 @@
       "In distributed systems, partial failures are not an edge case; they are the default operating state. Networks drop packets, downstream services experience garbage-collection pauses, and DNS lookups occasionally stall.",
       "To build resilient software, engineers must design for graceful degradation. Every outbound request should enforce strict timeouts, bounded retries with jitter, and a circuit breaker to prevent cascading outages.",
       "Idempotency is equally critical. When a client retries a timed-out payment or order request, an idempotency key ensures the operation is processed at most once without corrupting state."
+    ],
+    "questions": [
+      {
+        "question": "Why are partial failures considered the default operating state in distributed systems?",
+        "expected_concepts": ["network", "timeout", "downstream", "packet"],
+        "model_answer_c1": "Because distributed components communicate over unreliable networks, partial failures such as dropped packets, DNS stalls, or downstream timeouts occur routinely rather than as rare exceptions."
+      },
+      {
+        "question": "How do circuit breakers and graceful degradation protect system availability?",
+        "expected_concepts": ["circuit breaker", "cascading", "graceful degradation", "retries"],
+        "model_answer_c1": "A circuit breaker stops calls to a failing downstream service to prevent cascading outages, while graceful degradation allows the system to continue serving reduced or cached functionality."
+      },
+      {
+        "question": "What problem does an idempotency key solve during client retries?",
+        "expected_concepts": ["idempotency", "retry", "duplicate", "state"],
+        "model_answer_c1": "An idempotency key guarantees that retried requests—such as timed-out payments—are processed at most once, preventing duplicate side effects and state corruption."
+      }
     ]
   },
   {
@@ -18,6 +35,23 @@
     "paragraphs": [
       "A great code review is about shared ownership and long-term maintainability, not nitpicking formatting. Automated linters should handle style so humans can focus on architecture, edge cases, and clarity.",
       "When leaving feedback, distinguish between blocking issues and optional suggestions. Framing comments as questions—such as asking about a potential race condition—keeps collaboration constructive and psychological safety high."
+    ],
+    "questions": [
+      {
+        "question": "What should human reviewers focus on instead of code formatting?",
+        "expected_concepts": ["architecture", "edge cases", "maintainability", "clarity"],
+        "model_answer_c1": "Human reviewers should delegate style to automated linters and focus on architecture, edge cases, clarity, and long-term maintainability."
+      },
+      {
+        "question": "Why is it important to separate blocking issues from optional suggestions?",
+        "expected_concepts": ["blocking", "optional", "collaboration", "velocity"],
+        "model_answer_c1": "Distinguishing blocking defects from optional nitpicks clarifies expectations, avoids unnecessary delays, and keeps the review process constructive."
+      },
+      {
+        "question": "How does framing feedback as questions improve team culture?",
+        "expected_concepts": ["psychological safety", "questions", "constructive", "ownership"],
+        "model_answer_c1": "Framing feedback as open questions—such as asking about a potential race condition—invites dialogue, preserves psychological safety, and reinforces shared ownership."
+      }
     ]
   },
   {
@@ -28,6 +62,23 @@
     "paragraphs": [
       "Traditional monitoring tells you when a known threshold is crossed, such as CPU exceeding eighty percent. Observability goes further: it lets you ask arbitrary questions about unknown failure modes in production.",
       "Combining structured logs, high-cardinality metrics, and distributed tracing allows teams to drill down into a single slow request and pinpoint the exact bottleneck across microservices."
+    ],
+    "questions": [
+      {
+        "question": "How does observability differ from traditional threshold-based monitoring?",
+        "expected_concepts": ["unknown", "threshold", "questions", "production"],
+        "model_answer_c1": "Traditional monitoring alerts on known thresholds, whereas observability enables engineers to investigate arbitrary, previously unknown failure modes in production."
+      },
+      {
+        "question": "What three telemetry pillars work together to enable observability?",
+        "expected_concepts": ["logs", "metrics", "tracing", "bottleneck"],
+        "model_answer_c1": "Structured logs, high-cardinality metrics, and distributed tracing complement each other to surface anomalies and pinpoint bottlenecks."
+      },
+      {
+        "question": "Why is distributed tracing especially valuable in a microservices architecture?",
+        "expected_concepts": ["microservices", "request", "bottleneck", "drill down"],
+        "model_answer_c1": "Distributed tracing follows a single request across service boundaries, allowing teams to drill down and identify which microservice introduced latency or errors."
+      }
     ]
   },
   {
@@ -38,6 +89,23 @@
     "paragraphs": [
       "Remote engineering teams thrive when default communication is async-first. Writing a concise RFC forces the author to clarify trade-offs, surface assumptions, and invite thoughtful feedback across time zones.",
       "Instead of scheduling a status meeting, share structured updates that highlight progress, blockers, and decisions needed. This protects deep-work bandwidth for everyone."
+    ],
+    "questions": [
+      {
+        "question": "What benefits does writing an RFC bring to a distributed engineering team?",
+        "expected_concepts": ["trade-offs", "assumptions", "time zones", "feedback"],
+        "model_answer_c1": "Writing an RFC forces the author to articulate trade-offs and assumptions clearly while enabling asynchronous feedback across different time zones."
+      },
+      {
+        "question": "What should a structured async status update include instead of a meeting?",
+        "expected_concepts": ["progress", "blockers", "decisions", "structured"],
+        "model_answer_c1": "An effective async update highlights current progress, active blockers, and specific decisions needed from stakeholders."
+      },
+      {
+        "question": "How does async-first communication protect deep-work bandwidth?",
+        "expected_concepts": ["bandwidth", "meetings", "deep-work", "async"],
+        "model_answer_c1": "By replacing unnecessary status meetings with written updates, engineers retain uninterrupted blocks of time for deep technical work."
+      }
     ]
   },
   {
@@ -48,6 +116,23 @@
     "paragraphs": [
       "There is no universally optimal architecture—only trade-offs aligned with current business constraints. Choosing eventual consistency may boost availability and lower latency, while adding complexity to conflict resolution.",
       "Senior engineers earn leadership buy-in by framing technical choices in terms of customer impact, operational cost, and future scalability."
+    ],
+    "questions": [
+      {
+        "question": "Why is there no universally optimal software architecture?",
+        "expected_concepts": ["trade-offs", "constraints", "business", "optimal"],
+        "model_answer_c1": "Every architectural choice involves trade-offs that must be evaluated against specific business constraints, traffic patterns, and team capabilities."
+      },
+      {
+        "question": "What is the main trade-off of choosing eventual consistency?",
+        "expected_concepts": ["availability", "latency", "conflict", "complexity"],
+        "model_answer_c1": "Eventual consistency improves availability and lowers latency, at the cost of added complexity around stale reads and conflict resolution."
+      },
+      {
+        "question": "How can senior engineers earn leadership buy-in for technical proposals?",
+        "expected_concepts": ["buy-in", "customer impact", "cost", "scalability"],
+        "model_answer_c1": "Senior engineers earn buy-in by translating technical decisions into measurable customer impact, operational cost, and long-term scalability."
+      }
     ]
   }
 ]
