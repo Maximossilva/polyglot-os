@@ -1,20 +1,25 @@
 const STORAGE_KEY = "polyglot_os_state_v1";
-const DEFAULT_POMODORO_SEC = 25 * 60;
 
 const state = {
   languages: [],
   activeTrackId: "en-tech-c1",
   content: { vocabulary: [], interviews: [], readings: [] },
   srs: {}, // { [trackId]: { [cardId]: { interval, easeFactor, repetitions, nextReview } } }
+  customCards: {}, // { [trackId]: [ { id, term, phonetic, category, definition, example } ] }
   todayDate: new Date().toISOString().slice(0, 10),
   todayMinutes: 0,
-  timerSeconds: DEFAULT_POMODORO_SEC,
+  timerMode: "1500", // seconds string or "free"
+  timerSeconds: 1500,
   timerRunning: false,
   timerInterval: null,
   currentCard: null,
+  activeInterviewIdx: 0,
+  recognition: null,
+  isRecording: false,
+  recordingStartMs: 0,
 };
 
-// --- LocalStorage Persistence ---
+// --- LocalStorage Persistence & Backup ---
 function loadPersistedState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -22,6 +27,7 @@ function loadPersistedState() {
     const saved = JSON.parse(raw);
     if (saved.activeTrackId) state.activeTrackId = saved.activeTrackId;
     if (saved.srs) state.srs = saved.srs;
+    if (saved.customCards) state.customCards = saved.customCards;
     if (saved.todayDate === state.todayDate && typeof saved.todayMinutes === "number") {
       state.todayMinutes = saved.todayMinutes;
     }
@@ -37,6 +43,7 @@ function savePersistedState() {
       JSON.stringify({
         activeTrackId: state.activeTrackId,
         srs: state.srs,
+        customCards: state.customCards,
         todayDate: state.todayDate,
         todayMinutes: state.todayMinutes,
       })
@@ -44,6 +51,33 @@ function savePersistedState() {
   } catch (err) {
     console.warn("No se pudo guardar en localStorage:", err);
   }
+}
+
+function exportBackupJSON() {
+  const payload = localStorage.getItem(STORAGE_KEY) || "{}";
+  const blob = new Blob([payload], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `polyglot-os-backup-${state.todayDate}.json`;
+  a.click();
+}
+
+function importBackupJSON(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      loadPersistedState();
+      updateTimerUI();
+      renderNextCard();
+      alert("Backup importado correctamente.");
+    } catch {
+      alert("El archivo JSON no es válido.");
+    }
+  };
+  reader.readAsText(file);
 }
 
 // --- API & Content Loading ---
@@ -62,8 +96,8 @@ async function loadTrackContent(trackId) {
   if (!res.ok) throw new Error(`No se pudo cargar el track ${trackId}`);
   state.content = await res.json();
   renderNextCard();
-  renderInterviewsPreview();
-  renderReadingsPreview();
+  renderInterviewWorkspace();
+  renderReadingsSidebar();
 }
 
 function renderTrackSelector() {
@@ -81,17 +115,21 @@ function renderTrackSelector() {
 
 // --- Anki SM-2 Algorithm ---
 function getTrackSRS() {
-  if (!state.srs[state.activeTrackId]) {
-    state.srs[state.activeTrackId] = {};
-  }
+  if (!state.srs[state.activeTrackId]) state.srs[state.activeTrackId] = {};
   return state.srs[state.activeTrackId];
+}
+
+function getAllVocab() {
+  const base = state.content.vocabulary || [];
+  const custom = state.customCards[state.activeTrackId] || [];
+  return [...custom, ...base];
 }
 
 function updateSM2(cardId, quality) {
   const trackSRS = getTrackSRS();
   const prev = trackSRS[cardId] || { interval: 0, easeFactor: 2.5, repetitions: 0 };
-
   let { interval, easeFactor, repetitions } = prev;
+
   if (quality < 3) {
     repetitions = 0;
     interval = 1;
@@ -104,21 +142,16 @@ function updateSM2(cardId, quality) {
 
   easeFactor = Math.max(1.3, easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
   const nextReview = Date.now() + interval * 24 * 60 * 60 * 1000;
-
   trackSRS[cardId] = { interval, easeFactor, repetitions, nextReview };
   savePersistedState();
 }
 
 function renderNextCard() {
-  const vocab = state.content.vocabulary || [];
+  const vocab = getAllVocab();
   const trackSRS = getTrackSRS();
   const now = Date.now();
 
-  const dueCards = vocab.filter((c) => {
-    const record = trackSRS[c.id];
-    return !record || record.nextReview <= now;
-  });
-
+  const dueCards = vocab.filter((c) => !trackSRS[c.id] || trackSRS[c.id].nextReview <= now);
   const masteredCount = vocab.filter((c) => (trackSRS[c.id]?.repetitions || 0) >= 2).length;
   document.getElementById("srsDueCount").textContent = dueCards.length;
   document.getElementById("srsMasteredCount").textContent = masteredCount;
@@ -126,13 +159,9 @@ function renderNextCard() {
   const card = dueCards[0] || vocab[0] || null;
   state.currentCard = card;
 
-  const answerBlock = document.getElementById("cardAnswerBlock");
-  const revealBtn = document.getElementById("revealAnswerBtn");
-  const ratingBtns = document.getElementById("srsRatingButtons");
-
-  answerBlock.classList.add("hidden");
-  ratingBtns.classList.add("hidden");
-  revealBtn.classList.remove("hidden");
+  document.getElementById("cardAnswerBlock").classList.add("hidden");
+  document.getElementById("srsRatingButtons").classList.add("hidden");
+  document.getElementById("revealAnswerBtn").classList.remove("hidden");
 
   if (!card) {
     document.getElementById("cardCategory").textContent = "Sin tarjetas";
@@ -173,38 +202,202 @@ async function speakText(text) {
   }
 }
 
-// --- Previews para Fases 3 y 4 ---
-function renderInterviewsPreview() {
-  const container = document.getElementById("interviewsList");
+// --- Entrevistas Tech + Web Speech API ---
+function renderInterviewWorkspace() {
   const items = state.content.interviews || [];
-  container.innerHTML = items
-    .map(
-      (item) => `
-      <article class="card">
-        <span class="pill">${item.type || "Interview"}</span>
-        <h3 style="margin: 10px 0 8px;">${item.question}</h3>
-        <p class="muted">Puntos clave: ${(item.key_points || []).length} ítems</p>
-      </article>`
-    )
+  const select = document.getElementById("interviewSelect");
+  select.innerHTML = items
+    .map((item, idx) => `<option value="${idx}">${idx + 1}. [${item.type}] ${item.question.slice(0, 48)}...</option>`)
     .join("");
+  select.value = state.activeInterviewIdx;
+
+  const item = items[state.activeInterviewIdx];
+  if (!item) return;
+
+  document.getElementById("interviewType").textContent = item.type;
+  document.getElementById("interviewQuestion").textContent = item.question;
+  document.getElementById("interviewKeyPoints").innerHTML = (item.key_points || [])
+    .map((kp) => `<li>${kp}</li>`)
+    .join("");
+  document.getElementById("interviewModelAnswer").textContent = item.model_answer || "";
+  document.getElementById("speechTranscript").value = "";
+  updateSpeechMetrics("");
 }
 
-function renderReadingsPreview() {
-  const container = document.getElementById("readingsList");
+function updateSpeechMetrics(transcript) {
+  const items = state.content.interviews || [];
+  const item = items[state.activeInterviewIdx];
+  const words = transcript.trim() ? transcript.trim().split(/\s+/) : [];
+  document.getElementById("wordCountDisplay").textContent = words.length;
+
+  const elapsedMin = state.recordingStartMs ? Math.max(0.1, (Date.now() - state.recordingStartMs) / 60000) : 1;
+  const wpm = words.length ? Math.round(words.length / elapsedMin) : 0;
+  document.getElementById("wpmDisplay").textContent = `${wpm} WPM`;
+
+  const keywords = item?.target_keywords || [];
+  const lower = transcript.toLowerCase();
+  let hits = 0;
+  const chipsHtml = keywords
+    .map((kw) => {
+      const matched = lower.includes(kw.toLowerCase());
+      if (matched) hits += 1;
+      return `<span class="keyword-chip ${matched ? "hit" : ""}">${kw}</span>`;
+    })
+    .join("");
+
+  document.getElementById("keywordsHitDisplay").textContent = `${hits}/${keywords.length}`;
+  document.getElementById("keywordsChips").innerHTML = chipsHtml;
+}
+
+function toggleSpeechRecording() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const statusEl = document.getElementById("speechStatus");
+  const btn = document.getElementById("recordToggleBtn");
+
+  if (!SpeechRecognition) {
+    statusEl.textContent = "Web Speech API no soportada en este navegador (usa Microsoft Edge).";
+    return;
+  }
+
+  if (state.isRecording && state.recognition) {
+    state.recognition.stop();
+    state.isRecording = false;
+    btn.textContent = "Grabar respuesta (Mic)";
+    statusEl.textContent = "Grabación finalizada.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  state.recognition = recognition;
+  state.isRecording = true;
+  state.recordingStartMs = Date.now();
+  btn.textContent = "Detener grabación";
+  statusEl.textContent = "Escuchando en inglés (en-US)...";
+
+  recognition.onresult = (event) => {
+    let fullText = "";
+    for (let i = 0; i < event.results.length; i++) {
+      fullText += event.results[i][0].transcript + " ";
+    }
+    document.getElementById("speechTranscript").value = fullText.trim();
+    updateSpeechMetrics(fullText);
+  };
+
+  recognition.onerror = (e) => {
+    statusEl.textContent = `Error de micrófono: ${e.error}`;
+    state.isRecording = false;
+    btn.textContent = "Grabar respuesta (Mic)";
+  };
+
+  recognition.start();
+}
+
+// --- Lectura & Extractor de URLs + Click-to-Anki ---
+function renderReadingsSidebar() {
   const items = state.content.readings || [];
-  container.innerHTML = items
+  const list = document.getElementById("readingsList");
+  list.innerHTML = items
     .map(
-      (item) => `
-      <article class="card">
+      (item, idx) => `
+      <button class="reading-item" data-idx="${idx}">
         <span class="pill">${item.level || "C1"}</span>
-        <h3 style="margin: 10px 0 8px;">${item.title}</h3>
-        <p class="muted">${item.summary || ""}</p>
-      </article>`
+        <div style="font-weight: 600; margin-top: 6px;">${item.title}</div>
+        <div class="muted" style="font-size: 0.8rem;">${item.summary || ""}</div>
+      </button>`
     )
     .join("");
+
+  list.querySelectorAll(".reading-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = items[Number(btn.dataset.idx)];
+      renderArticleReader(item.title, item.paragraphs || [item.summary], `${item.level || "C1"} • Curado`);
+    });
+  });
+
+  if (items[0]) {
+    renderArticleReader(items[0].title, items[0].paragraphs || [items[0].summary], `${items[0].level || "C1"} • Curado`);
+  }
 }
 
-// --- Timer ---
+function renderArticleReader(title, paragraphs, metaLabel) {
+  document.getElementById("readerTitle").textContent = title;
+  document.getElementById("readerMeta").textContent = metaLabel;
+  const container = document.getElementById("readerParagraphs");
+
+  container.innerHTML = paragraphs
+    .map((p, idx) => {
+      const tokens = p
+        .split(/(\s+)/)
+        .map((tok) => (/^[A-Za-z'-]{3,}$/.test(tok) ? `<span class="word-token" data-word="${tok}">${tok}</span>` : tok))
+        .join("");
+      return `
+        <div class="reader-paragraph">
+          <p>${tokens}</p>
+          <button class="btn btn-secondary btn-sm speak-para-btn" data-idx="${idx}">TTS</button>
+        </div>`;
+    })
+    .join("");
+
+  container.querySelectorAll(".speak-para-btn").forEach((btn) => {
+    btn.addEventListener("click", () => speakText(paragraphs[Number(btn.dataset.idx)]));
+  });
+
+  container.querySelectorAll(".word-token").forEach((span) => {
+    span.addEventListener("click", () => saveWordToAnki(span.dataset.word));
+  });
+}
+
+function saveWordToAnki(rawWord) {
+  const clean = rawWord.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
+  if (!clean) return;
+  if (!state.customCards[state.activeTrackId]) state.customCards[state.activeTrackId] = [];
+
+  const exists = getAllVocab().some((c) => c.term.toLowerCase() === clean.toLowerCase());
+  if (!exists) {
+    state.customCards[state.activeTrackId].unshift({
+      id: `custom-${Date.now()}`,
+      term: clean,
+      phonetic: "Guardada desde Lectura",
+      category: "Reading Capture",
+      definition: "Palabra capturada durante lectura técnica.",
+      example: `Review "${clean}" in context.`,
+    });
+    savePersistedState();
+    renderNextCard();
+  }
+
+  const toast = document.getElementById("toastSavedWord");
+  toast.textContent = `"${clean}" en Anki`;
+  toast.classList.remove("hidden");
+  setTimeout(() => toast.classList.add("hidden"), 2000);
+}
+
+async function handleUrlExtract(e) {
+  e.preventDefault();
+  const url = document.getElementById("urlInput").value.trim();
+  if (!url) return;
+
+  document.getElementById("readerMeta").textContent = "Extrayendo...";
+  try {
+    const res = await fetch("/api/extract-url", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    if (!res.ok) throw new Error("Error extrayendo URL");
+    const data = await res.json();
+    renderArticleReader(data.title, data.paragraphs, `${data.word_count} palabras • ~${data.reading_time_min} min`);
+  } catch (err) {
+    alert("No se pudo extraer la URL. Verifica que sea pública.");
+    document.getElementById("readerMeta").textContent = "Error al extraer";
+  }
+}
+
+// --- Adaptive Timer ---
 function updateTimerUI() {
   const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, "0");
   const secs = String(state.timerSeconds % 60).padStart(2, "0");
@@ -224,7 +417,14 @@ function toggleTimer() {
   state.timerRunning = true;
   btn.textContent = "Pausar";
   state.timerInterval = setInterval(() => {
-    if (state.timerSeconds > 0) {
+    if (state.timerMode === "free") {
+      state.timerSeconds += 1;
+      if (state.timerSeconds % 60 === 0) {
+        state.todayMinutes += 1;
+        savePersistedState();
+      }
+      updateTimerUI();
+    } else if (state.timerSeconds > 0) {
       state.timerSeconds -= 1;
       if (state.timerSeconds % 60 === 0) {
         state.todayMinutes += 1;
@@ -242,16 +442,25 @@ function toggleTimer() {
 function resetTimer() {
   clearInterval(state.timerInterval);
   state.timerRunning = false;
-  state.timerSeconds = DEFAULT_POMODORO_SEC;
+  state.timerSeconds = state.timerMode === "free" ? 0 : Number(state.timerMode);
   document.getElementById("timerToggleBtn").textContent = "Iniciar";
   updateTimerUI();
 }
 
 // --- Event Listeners & Init ---
 function setupEvents() {
-  document.getElementById("trackSelect").addEventListener("change", (e) => {
-    loadTrackContent(e.target.value);
+  document.getElementById("trackSelect").addEventListener("change", (e) => loadTrackContent(e.target.value));
+
+  document.getElementById("timerPresetSelect").addEventListener("change", (e) => {
+    state.timerMode = e.target.value;
+    resetTimer();
   });
+  document.getElementById("timerToggleBtn").addEventListener("click", toggleTimer);
+  document.getElementById("timerResetBtn").addEventListener("click", resetTimer);
+
+  document.getElementById("exportBackupBtn").addEventListener("click", exportBackupJSON);
+  document.getElementById("importBackupBtn").addEventListener("click", () => document.getElementById("importBackupInput").click());
+  document.getElementById("importBackupInput").addEventListener("change", (e) => importBackupJSON(e.target.files[0]));
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -280,8 +489,22 @@ function setupEvents() {
     if (state.currentCard) speakText(state.currentCard.term);
   });
 
-  document.getElementById("timerToggleBtn").addEventListener("click", toggleTimer);
-  document.getElementById("timerResetBtn").addEventListener("click", resetTimer);
+  document.getElementById("interviewSelect").addEventListener("change", (e) => {
+    state.activeInterviewIdx = Number(e.target.value);
+    renderInterviewWorkspace();
+  });
+  document.getElementById("interviewSpeakQuestionBtn").addEventListener("click", () => {
+    const item = (state.content.interviews || [])[state.activeInterviewIdx];
+    if (item) speakText(item.question);
+  });
+  document.getElementById("interviewSpeakModelBtn").addEventListener("click", () => {
+    const item = (state.content.interviews || [])[state.activeInterviewIdx];
+    if (item) speakText(item.model_answer);
+  });
+  document.getElementById("recordToggleBtn").addEventListener("click", toggleSpeechRecording);
+  document.getElementById("speechTranscript").addEventListener("input", (e) => updateSpeechMetrics(e.target.value));
+
+  document.getElementById("urlExtractForm").addEventListener("submit", handleUrlExtract);
 }
 
 async function init() {

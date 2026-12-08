@@ -7,16 +7,116 @@
       "Clarify requirements (requests/sec, per-user vs per-IP)",
       "Choose algorithm (Token Bucket vs Sliding Window)",
       "Discuss distributed state (Redis + Lua scripts)"
-    ]
+    ],
+    "target_keywords": ["rate limiting", "token bucket", "redis", "latency", "trade-off"],
+    "model_answer": "First, I would clarify whether we need per-user or per-IP rate limiting and the expected throughput. For a distributed API, I'd use a Token Bucket algorithm backed by Redis with atomic Lua scripts to avoid race conditions. The main trade-off is adding a tiny network hop of latency in exchange for consistent global enforcement."
   },
   {
     "id": "int-02",
     "type": "Behavioral (STAR)",
     "question": "Tell me about a time you resolved a critical production incident.",
     "key_points": [
-      "Situation & impact",
+      "Situation & customer impact",
       "Mitigation first, root cause second",
       "Post-mortem action items"
-    ]
+    ],
+    "target_keywords": ["mitigate", "root cause", "rollback", "observability", "post-mortem"],
+    "model_answer": "During a peak release, our checkout API latency spiked and error rates hit 12%. My priority was to mitigate customer impact immediately, so we rolled back the feature flag within five minutes. Afterward, using distributed tracing for observability, we found the root cause was an unindexed query and added automated query-plan checks to our post-mortem action items."
+  },
+  {
+    "id": "int-03",
+    "type": "Trade-offs",
+    "question": "When would you choose eventual consistency over strong consistency?",
+    "key_points": [
+      "Define CAP theorem context",
+      "Give concrete product examples",
+      "Explain user experience impact"
+    ],
+    "target_keywords": ["eventual consistency", "trade-off", "availability", "latency", "replicas"],
+    "model_answer": "I choose eventual consistency when high availability and low latency matter more than reading the latest write immediately—such as social feeds, analytics counters, or user profile updates. The trade-off is that read replicas may serve stale data for a few hundred milliseconds, whereas financial ledgers still require strong consistency."
+  },
+  {
+    "id": "int-04",
+    "type": "System Design",
+    "question": "How do you prevent cascading failures in a microservices architecture?",
+    "key_points": [
+      "Timeouts and bounded retries",
+      "Circuit breaker pattern",
+      "Graceful degradation"
+    ],
+    "target_keywords": ["circuit breaker", "graceful degradation", "backpressure", "timeout", "decouple"],
+    "model_answer": "To prevent cascading failures, every outbound call needs strict timeouts and exponential backoff with jitter. On top of that, I implement a circuit breaker so failing downstream services fail fast instead of exhausting thread pools, and I design for graceful degradation by serving cached or default responses."
+  },
+  {
+    "id": "int-05",
+    "type": "Debugging",
+    "question": "A service is experiencing sporadic memory leaks in production. How do you investigate?",
+    "key_points": [
+      "Check metrics and heap snapshots",
+      "Isolate recent deployments or traffic patterns",
+      "Safely mitigate before deep profiling"
+    ],
+    "target_keywords": ["observability", "mitigate", "bottleneck", "profiling", "root cause"],
+    "model_answer": "First, I would check observability dashboards to correlate memory growth with recent deployments or specific endpoints. To mitigate immediate OOM crashes, I'd configure rolling restarts while capturing heap snapshots in a canary instance. Profiling the retained objects usually reveals the root cause, such as unbounded in-memory caches or unclosed connections."
+  },
+  {
+    "id": "int-06",
+    "type": "Behavioral (STAR)",
+    "question": "Describe a time you had to push back on a product deadline or scope.",
+    "key_points": [
+      "Data-driven risk explanation",
+      "Propose phased alternatives",
+      "Maintain stakeholder alignment"
+    ],
+    "target_keywords": ["push back", "scope creep", "alignment", "trade-off", "buy-in"],
+    "model_answer": "A stakeholder wanted to add custom reporting two days before launch, which introduced significant scope creep. I had to push back by explaining the trade-off: rushing it would skip load testing and risk production stability. Instead, I proposed shipping the core release on time and delivering reporting in a fast-follow sprint, which earned leadership buy-in and kept team alignment."
+  },
+  {
+    "id": "int-07",
+    "type": "Architecture",
+    "question": "How do you decide when to refactor tech debt versus shipping new features?",
+    "key_points": [
+      "Quantify cost of delay or incident rate",
+      "Tie refactoring to business velocity",
+      "Incremental improvements"
+    ],
+    "target_keywords": ["tech debt", "scalability", "alignment", "throughput", "buy-in"],
+    "model_answer": "I prioritize tech debt when it measurably slows down feature throughput or causes recurring incidents. Rather than asking for a full rewrite, I quantify the maintenance cost to get product buy-in and refactor incrementally alongside related feature work."
+  },
+  {
+    "id": "int-08",
+    "type": "Databases",
+    "question": "What strategies do you use to scale a relational database under heavy read/write load?",
+    "key_points": [
+      "Indexing and query optimization first",
+      "Read replicas and caching",
+      "Sharding as a last resort"
+    ],
+    "target_keywords": ["bottleneck", "sharding", "cache invalidation", "latency", "scalability"],
+    "model_answer": "I start with the simplest wins: indexing hot queries and eliminating N+1 bottlenecks. Next, I offload reads using read replicas and Redis caching with clear cache invalidation rules. Only when write throughput itself exceeds a single node's capacity do I introduce horizontal sharding."
+  },
+  {
+    "id": "int-09",
+    "type": "Remote Work",
+    "question": "How do you stay effective and visible in an async-first remote engineering team?",
+    "key_points": [
+      "Written RFCs and clear PRs",
+      "Proactive status updates",
+      "Respecting time zones"
+    ],
+    "target_keywords": ["async-first", "alignment", "ramp up", "bandwidth", "drill down"],
+    "model_answer": "In an async-first team, I over-communicate context in written RFCs and pull request descriptions so teammates in other time zones can review without blocking. I also share concise weekly updates to maintain alignment and flag early if my bandwidth is stretched."
+  },
+  {
+    "id": "int-10",
+    "type": "Negotiation",
+    "question": "How would you negotiate a senior remote offer that is slightly below your target?",
+    "key_points": [
+      "Express enthusiasm first",
+      "Anchor with market benchmarks",
+      "Negotiate total compensation"
+    ],
+    "target_keywords": ["compensation package", "benchmark", "value", "alignment", "flexible"],
+    "model_answer": "I'm genuinely excited about the team and the technical challenges ahead. Based on market benchmarks for senior engineers with distributed systems experience, I was targeting a base closer to X. Could we explore adjusting the base or the overall compensation package—such as a signing bonus or equity—to find strong alignment?"
   }
 ]

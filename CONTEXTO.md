@@ -12,5 +12,5 @@
 ## Estado de Fases
 - [x] **Fase 1**: Estructura base, `.gitignore`, `GEMINI.md`, `requirements.txt`, `iniciar.bat` y backend FastAPI (`/api/health`, `/api/languages`, `/api/content/{track_id}`, `/api/tts`, `/api/extract-url`).
 - [x] **Fase 2**: Dashboard claro SaaS (`index.html`, `styles.css`, `app.js`), selector de tracks, temporizador de estudio, algoritmo Anki SM-2 con `localStorage` y reproducción TTS.
-- [ ] **Fase 3**: Simulador completo de Entrevistas Tech con Web Speech API (grabación/transcripción en vivo, checklist STAR y respuestas modelo).
-- [ ] **Fase 4**: Lector completo de artículos, extractor de URLs en UI y ampliación de contenido (`en-tech-c1`).
+- [x] **Fase 3**: Simulador completo de Entrevistas Tech + Speaking/Shadowing con Web Speech API (`en-US`), cálculo de WPM, detección de keywords objetivo y respuestas modelo C1 con TTS.
+- [x] **Fase 4**: Temporizador adaptativo (`15m`, `25m`, `30m`, `45m`, `Libre`), respaldo `Exportar/Importar JSON`, lector completo con extractor de URLs (artículos web y YouTube), TTS por párrafo, guardado de palabras a Anki con un clic y ampliación de `en-tech-c1` (30 términos, 10 entrevistas, 5 lecturas).

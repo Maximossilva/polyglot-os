@@ -110,17 +110,37 @@ async def extract_url(req: ExtractURLRequest):
         raise HTTPException(status_code=502, detail=f"No se pudo descargar la URL: {exc}") from exc
 
     soup = BeautifulSoup(resp.text, "html.parser")
+    url_str = str(req.url)
+    is_youtube = "youtube.com" in url_str or "youtu.be" in url_str
+
+    if is_youtube:
+        og_title = soup.find("meta", property="og:title")
+        og_desc = soup.find("meta", property="og:description")
+        title = og_title["content"].strip() if og_title and og_title.get("content") else "YouTube Video"
+        desc = og_desc["content"].strip() if og_desc and og_desc.get("content") else ""
+        paragraphs = [p.strip() for p in desc.split("\n") if len(p.strip().split()) >= 3]
+        if not paragraphs:
+            paragraphs = [f"Video de YouTube detectado: {title}. Puedes pegar aquí notas o transcripción para practicar lectura."]
+        word_count = sum(len(p.split()) for p in paragraphs)
+        return {
+            "title": f"[YouTube] {title}",
+            "url": url_str,
+            "word_count": word_count,
+            "reading_time_min": max(1, round(word_count / 200)),
+            "paragraphs": paragraphs[:60],
+        }
+
     for tag in soup(["script", "style", "nav", "footer", "aside", "noscript", "svg"]):
         tag.decompose()
 
-    title = soup.title.string.strip() if soup.title and soup.title.string else str(req.url)
+    title = soup.title.string.strip() if soup.title and soup.title.string else url_str
     raw_paragraphs = [p.get_text(" ", strip=True) for p in soup.find_all(["p", "h1", "h2", "h3"])]
     paragraphs = [p for p in raw_paragraphs if len(p.split()) >= 5]
     word_count = sum(len(p.split()) for p in paragraphs)
 
     return {
         "title": title,
-        "url": str(req.url),
+        "url": url_str,
         "word_count": word_count,
         "reading_time_min": max(1, round(word_count / 200)),
         "paragraphs": paragraphs[:60],

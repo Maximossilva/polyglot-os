@@ -3,12 +3,51 @@
     "id": "read-01",
     "level": "C1",
     "title": "Designing for Failure in Distributed Systems",
-    "summary": "Por qué asumir fallos parciales de red y timeouts es esencial en arquitecturas modernas."
+    "summary": "Por qué asumir fallos parciales de red y timeouts es esencial en arquitecturas modernas.",
+    "paragraphs": [
+      "In distributed systems, partial failures are not an edge case; they are the default operating state. Networks drop packets, downstream services experience garbage-collection pauses, and DNS lookups occasionally stall.",
+      "To build resilient software, engineers must design for graceful degradation. Every outbound request should enforce strict timeouts, bounded retries with jitter, and a circuit breaker to prevent cascading outages.",
+      "Idempotency is equally critical. When a client retries a timed-out payment or order request, an idempotency key ensures the operation is processed at most once without corrupting state."
+    ]
   },
   {
     "id": "read-02",
     "level": "C1",
     "title": "Effective Code Reviews for Senior Engineers",
-    "summary": "Cómo dar feedback constructivo enfocado en mantenibilidad, claridad y riesgo."
+    "summary": "Cómo dar feedback constructivo enfocado en mantenibilidad, claridad y riesgo.",
+    "paragraphs": [
+      "A great code review is about shared ownership and long-term maintainability, not nitpicking formatting. Automated linters should handle style so humans can focus on architecture, edge cases, and clarity.",
+      "When leaving feedback, distinguish between blocking issues and optional suggestions. Framing comments as questions—such as asking about a potential race condition—keeps collaboration constructive and psychological safety high."
+    ]
+  },
+  {
+    "id": "read-03",
+    "level": "C1",
+    "title": "Observability Beyond Basic Logging",
+    "summary": "Diferencia entre monitoreo tradicional y observabilidad con trazas distribuidas.",
+    "paragraphs": [
+      "Traditional monitoring tells you when a known threshold is crossed, such as CPU exceeding eighty percent. Observability goes further: it lets you ask arbitrary questions about unknown failure modes in production.",
+      "Combining structured logs, high-cardinality metrics, and distributed tracing allows teams to drill down into a single slow request and pinpoint the exact bottleneck across microservices."
+    ]
+  },
+  {
+    "id": "read-04",
+    "level": "C1",
+    "title": "Async-First Communication in Remote Teams",
+    "summary": "Cómo escribir RFCs claros y reducir reuniones innecesarias.",
+    "paragraphs": [
+      "Remote engineering teams thrive when default communication is async-first. Writing a concise RFC forces the author to clarify trade-offs, surface assumptions, and invite thoughtful feedback across time zones.",
+      "Instead of scheduling a status meeting, share structured updates that highlight progress, blockers, and decisions needed. This protects deep-work bandwidth for everyone."
+    ]
+  },
+  {
+    "id": "read-05",
+    "level": "C1",
+    "title": "Navigating Architectural Trade-offs",
+    "summary": "Cómo justificar decisiones técnicas ante producto y liderazgo.",
+    "paragraphs": [
+      "There is no universally optimal architecture—only trade-offs aligned with current business constraints. Choosing eventual consistency may boost availability and lower latency, while adding complexity to conflict resolution.",
+      "Senior engineers earn leadership buy-in by framing technical choices in terms of customer impact, operational cost, and future scalability."
+    ]
   }
 ]

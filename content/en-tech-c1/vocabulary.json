@@ -38,5 +38,205 @@
     "category": "Performance",
     "definition": "Punto de congestión que limita el rendimiento total de un sistema o flujo de trabajo.",
     "example": "Profiling showed that synchronous database writes were our primary bottleneck."
+  },
+  {
+    "id": "en-c1-06",
+    "term": "Eventual consistency",
+    "phonetic": "/ɪˈvɛn.tʃu.əl kənˈsɪs.tən.si/",
+    "category": "Distributed Systems",
+    "definition": "Modelo donde las réplicas convergen al mismo estado tras un tiempo sin nuevas escrituras.",
+    "example": "For user profile updates, eventual consistency across read replicas is an acceptable trade-off."
+  },
+  {
+    "id": "en-c1-07",
+    "term": "Single point of failure",
+    "phonetic": "/ˈsɪŋ.ɡəl pɔɪnt əv ˈfeɪl.jər/",
+    "category": "Reliability",
+    "definition": "Componente único cuya falla detiene todo el sistema.",
+    "example": "Deploying a multi-AZ database cluster eliminated our single point of failure."
+  },
+  {
+    "id": "en-c1-08",
+    "term": "Decouple",
+    "phonetic": "/diːˈkʌp.əl/",
+    "category": "Architecture",
+    "definition": "Separar módulos o servicios para que dependan lo menos posible entre sí.",
+    "example": "We used an event bus to decouple order creation from email notifications."
+  },
+  {
+    "id": "en-c1-09",
+    "term": "Throughput",
+    "phonetic": "/ˈθruː.pʊt/",
+    "category": "Performance",
+    "definition": "Cantidad de trabajo o peticiones procesadas por unidad de tiempo.",
+    "example": "Batching database inserts tripled our ingestion throughput."
+  },
+  {
+    "id": "en-c1-10",
+    "term": "Latency",
+    "phonetic": "/ˈleɪ.tən.si/",
+    "category": "Performance",
+    "definition": "Tiempo que tarda una petición en viajar y recibir respuesta.",
+    "example": "Moving static assets to a CDN cut p95 latency in half."
+  },
+  {
+    "id": "en-c1-11",
+    "term": "Circuit breaker",
+    "phonetic": "/ˈsɜːr.kɪt ˈbreɪ.kər/",
+    "category": "Reliability",
+    "definition": "Patrón que corta llamadas a un servicio caído para evitar fallos en cascada.",
+    "example": "The circuit breaker tripped after five consecutive timeouts to the billing API."
+  },
+  {
+    "id": "en-c1-12",
+    "term": "Sharding",
+    "phonetic": "/ˈʃɑːr.dɪŋ/",
+    "category": "Databases",
+    "definition": "Particionamiento horizontal de datos entre múltiples nodos o bases de datos.",
+    "example": "We introduced sharding by tenant ID once the main table exceeded two terabytes."
+  },
+  {
+    "id": "en-c1-13",
+    "term": "Observability",
+    "phonetic": "/əbˌzɜːr.vəˈbɪl.ə.ti/",
+    "category": "Operations",
+    "definition": "Capacidad de entender el estado interno de un sistema mediante logs, métricas y trazas.",
+    "example": "Distributed tracing improved observability across our twelve microservices."
+  },
+  {
+    "id": "en-c1-14",
+    "term": "Root cause",
+    "phonetic": "/ruːt kɔːz/",
+    "category": "Debugging",
+    "definition": "Origen fundamental de un incidente o defecto, más allá de los síntomas.",
+    "example": "The post-mortem identified an unindexed query as the root cause of the outage."
+  },
+  {
+    "id": "en-c1-15",
+    "term": "Mitigate",
+    "phonetic": "/ˈmɪt.ɪ.ɡeɪt/",
+    "category": "Debugging",
+    "definition": "Reducir la severidad o el impacto de un problema en producción.",
+    "example": "We rolled back the feature flag to mitigate the memory leak immediately."
+  },
+  {
+    "id": "en-c1-16",
+    "term": "Ramp up",
+    "phonetic": "/ræmp ʌp/",
+    "category": "Remote Work",
+    "definition": "Aumentar gradualmente la productividad, carga o conocimiento en un nuevo proyecto.",
+    "example": "Clear architecture docs helped the new engineer ramp up in less than two weeks."
+  },
+  {
+    "id": "en-c1-17",
+    "term": "Drill down",
+    "phonetic": "/drɪl daʊn/",
+    "category": "Communication",
+    "definition": "Analizar un tema o métrica en mayor nivel de detalle.",
+    "example": "Let's drill down into the p99 latency spikes during peak traffic."
+  },
+  {
+    "id": "en-c1-18",
+    "term": "Alignment",
+    "phonetic": "/əˈlaɪn.mənt/",
+    "category": "Remote Work",
+    "definition": "Acuerdo y entendimiento compartido entre equipos sobre objetivos y prioridades.",
+    "example": "Before starting implementation, we wrote an RFC to ensure alignment across teams."
+  },
+  {
+    "id": "en-c1-19",
+    "term": "Bandwidth",
+    "phonetic": "/ˈbænd.wɪdθ/",
+    "category": "Remote Work",
+    "definition": "Capacidad disponible (de red o de tiempo/energía de una persona) para asumir tareas.",
+    "example": "I don't have the bandwidth to take on anotherepic this sprint."
+  },
+  {
+    "id": "en-c1-20",
+    "term": "Async-first",
+    "phonetic": "/ˈeɪ.sɪŋk fɜːrst/",
+    "category": "Remote Work",
+    "definition": "Cultura de trabajo que prioriza documentación y comunicación asíncrona sobre reuniones.",
+    "example": "Our async-first workflow lets engineers across three time zones collaborate smoothly."
+  },
+  {
+    "id": "en-c1-21",
+    "term": "Push back",
+    "phonetic": "/pʊʃ bæk/",
+    "category": "Communication",
+    "definition": "Cuestionar o negociar con argumentos una fecha límite, alcance o decisión.",
+    "example": "I had to push back on the deadline because security testing wasn't scoped."
+  },
+  {
+    "id": "en-c1-22",
+    "term": "Buy-in",
+    "phonetic": "/ˈbaɪ.ɪn/",
+    "category": "Leadership",
+    "definition": "Aprobación y compromiso de los stakeholders con una propuesta.",
+    "example": "We built a quick prototype to get leadership buy-in for the migration."
+  },
+  {
+    "id": "en-c1-23",
+    "term": "Tech debt",
+    "phonetic": "/tɛk dɛt/",
+    "category": "Engineering",
+    "definition": "Costo futuro de elegir una solución rápida hoy en lugar de una más limpia.",
+    "example": "We allocate 20% of each sprint to paying down critical tech debt."
+  },
+  {
+    "id": "en-c1-24",
+    "term": "Scalability",
+    "phonetic": "/ˌskeɪ.ləˈbɪl.ə.ti/",
+    "category": "System Design",
+    "definition": "Capacidad de un sistema para manejar mayor carga agregando recursos.",
+    "example": "Stateless API servers simplified horizontal scalability behind the load balancer."
+  },
+  {
+    "id": "en-c1-25",
+    "term": "Cache invalidation",
+    "phonetic": "/kæʃ ˌɪn.væl.ɪˈdeɪ.ʃən/",
+    "category": "System Design",
+    "definition": "Proceso de eliminar o actualizar datos obsoletos en caché.",
+    "example": "We used short TTLs combined with event-driven cache invalidation."
+  },
+  {
+    "id": "en-c1-26",
+    "term": "Rate limiting",
+    "phonetic": "/reɪt ˈlɪm.ɪ.tɪŋ/",
+    "category": "Security",
+    "definition": "Control de la frecuencia con la que un cliente puede consumir una API.",
+    "example": "Token-bucket rate limiting protected the login endpoint from brute-force attacks."
+  },
+  {
+    "id": "en-c1-27",
+    "term": "Zero-downtime deployment",
+    "phonetic": "/ˈzɪə.roʊ ˈdaʊn.taɪm dɪˈplɔɪ.mənt/",
+    "category": "Operations",
+    "definition": "Despliegue de una nueva versión sin interrumpir el servicio a los usuarios.",
+    "example": "Blue-green deployments enabled zero-downtime releases during business hours."
+  },
+  {
+    "id": "en-c1-28",
+    "term": "Scope creep",
+    "phonetic": "/skoʊp kriːp/",
+    "category": "Project Management",
+    "definition": "Crecimiento descontrolado de los requisitos de un proyecto durante su ejecución.",
+    "example": "Strict milestone reviews helped us prevent scope creep before launch."
+  },
+  {
+    "id": "en-c1-29",
+    "term": "Compensation package",
+    "phonetic": "/ˌkɒm.pənˈseɪ.ʃən ˈpæk.ɪdʒ/",
+    "category": "Negotiation",
+    "definition": "Conjunto total de salario base, bonos, equity y beneficios.",
+    "example": "I'm excited about the role and would like to discuss the total compensation package."
+  },
+  {
+    "id": "en-c1-30",
+    "term": "Benchmark",
+    "phonetic": "/ˈbɛntʃ.mɑːrk/",
+    "category": "Performance",
+    "definition": "Punto de referencia o prueba comparativa para medir rendimiento o salario.",
+    "example": "Based on market benchmarks for senior engineers, I was targeting a higher base."
   }
 ]

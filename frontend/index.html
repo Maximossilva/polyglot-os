@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Polyglot OS — Language & Tech Interview OS</title>
+  <title>Polyglot OS — Language &amp; Tech Interview OS</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -24,7 +24,14 @@
           <select id="trackSelect" class="select-input"></select>
         </label>
 
-        <div class="timer-widget" title="Temporizador de sesión de estudio">
+        <div class="timer-widget" title="Temporizador adaptativo de estudio">
+          <select id="timerPresetSelect" class="select-input select-sm">
+            <option value="900">15m</option>
+            <option value="1500" selected>25m</option>
+            <option value="1800">30m</option>
+            <option value="2700">45m</option>
+            <option value="free">Libre</option>
+          </select>
           <span id="timerDisplay" class="timer-display">25:00</span>
           <button id="timerToggleBtn" class="btn btn-primary btn-sm">Iniciar</button>
           <button id="timerResetBtn" class="btn btn-ghost btn-sm">Reiniciar</button>
@@ -34,13 +41,19 @@
           <span class="stat-label">Hoy</span>
           <strong id="todayMinutes">0 min</strong>
         </div>
+
+        <div class="backup-controls">
+          <button id="exportBackupBtn" class="btn btn-secondary btn-sm">Exportar JSON</button>
+          <button id="importBackupBtn" class="btn btn-secondary btn-sm">Importar JSON</button>
+          <input id="importBackupInput" type="file" accept="application/json" class="hidden" />
+        </div>
       </div>
     </header>
 
     <!-- Main Navigation Tabs -->
     <nav class="tabs-bar" role="tablist">
       <button class="tab-btn active" data-tab="vocab" role="tab">Vocabulario (Anki SRS)</button>
-      <button class="tab-btn" data-tab="interviews" role="tab">Entrevistas Tech</button>
+      <button class="tab-btn" data-tab="interviews" role="tab">Entrevistas Tech + Speaking</button>
       <button class="tab-btn" data-tab="readings" role="tab">Lectura &amp; URL</button>
     </nav>
 
@@ -85,26 +98,79 @@
         </div>
       </section>
 
-      <!-- TAB 2: Entrevistas Tech (Base para Fase 3) -->
+      <!-- TAB 2: Entrevistas Tech + Speaking/Shadowing -->
       <section id="tab-interviews" class="tab-panel">
         <div class="panel-header">
           <div>
-            <h2>Simulador de Entrevistas Tech</h2>
-            <p class="muted">Práctica oral con Web Speech API (Microsoft Edge) — listo para Fase 3.</p>
+            <h2>Simulador de Entrevistas Tech &amp; Speaking</h2>
+            <p class="muted">Graba tu respuesta en inglés (`en-US`) con Web Speech API, mide tu WPM y compárala con la respuesta modelo C1.</p>
+          </div>
+          <select id="interviewSelect" class="select-input"></select>
+        </div>
+
+        <div class="card interview-workspace">
+          <div class="flashcard-meta">
+            <span id="interviewType" class="pill">System Design</span>
+            <button id="interviewSpeakQuestionBtn" class="btn btn-secondary btn-sm">Escuchar pregunta (TTS)</button>
+          </div>
+
+          <h3 id="interviewQuestion" class="interview-question">—</h3>
+          <ul id="interviewKeyPoints" class="key-points-list"></ul>
+
+          <div class="speech-controls">
+            <button id="recordToggleBtn" class="btn btn-primary">Grabar respuesta (Mic)</button>
+            <span id="speechStatus" class="muted">Listo para grabar</span>
+          </div>
+
+          <div class="speech-metrics">
+            <span class="badge">Fluidez: <strong id="wpmDisplay">0 WPM</strong></span>
+            <span class="badge">Palabras: <strong id="wordCountDisplay">0</strong></span>
+            <span class="badge badge-success">Keywords: <strong id="keywordsHitDisplay">0/0</strong></span>
+          </div>
+
+          <div id="keywordsChips" class="keywords-chips"></div>
+
+          <textarea id="speechTranscript" class="transcript-box" rows="4" placeholder="Tu transcripción aparecerá aquí en tiempo real..."></textarea>
+
+          <div class="model-answer-box">
+            <div class="flashcard-meta" style="margin-bottom: 8px;">
+              <strong>Respuesta Modelo C1</strong>
+              <button id="interviewSpeakModelBtn" class="btn btn-secondary btn-sm">Shadowing / Escuchar Modelo (TTS)</button>
+            </div>
+            <p id="interviewModelAnswer" class="muted"></p>
           </div>
         </div>
-        <div id="interviewsList" class="grid-list"></div>
       </section>
 
-      <!-- TAB 3: Lectura & URL (Base para Fase 4) -->
+      <!-- TAB 3: Lectura & URL -->
       <section id="tab-readings" class="tab-panel">
         <div class="panel-header">
           <div>
             <h2>Lectura &amp; Extractor de URLs</h2>
-            <p class="muted">Lecturas curadas del track y extracción limpia de artículos — listo para Fase 4.</p>
+            <p class="muted">Extrae artículos web o videos de YouTube, escucha por párrafo y haz clic en cualquier palabra para guardarla en Anki.</p>
           </div>
         </div>
-        <div id="readingsList" class="grid-list"></div>
+
+        <form id="urlExtractForm" class="card url-bar">
+          <input id="urlInput" type="url" class="text-input" placeholder="https://... (artículo técnico o enlace de YouTube)" required />
+          <button type="submit" class="btn btn-primary">Extraer contenido</button>
+        </form>
+
+        <div class="readings-layout">
+          <aside class="readings-sidebar">
+            <h3 style="margin-bottom: 10px; font-size: 0.95rem;">Lecturas Curadas</h3>
+            <div id="readingsList" class="readings-list"></div>
+          </aside>
+
+          <article id="readerArticle" class="card reader-article">
+            <div class="flashcard-meta">
+              <span id="readerMeta" class="pill">Selecciona una lectura o extrae una URL</span>
+              <span id="toastSavedWord" class="badge badge-success hidden">Guardada en Anki</span>
+            </div>
+            <h3 id="readerTitle" style="margin-bottom: 14px;">—</h3>
+            <div id="readerParagraphs" class="reader-paragraphs"></div>
+          </article>
+        </div>
       </section>
     </main>
   </div>
