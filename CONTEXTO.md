@@ -1,0 +1,16 @@
+# CONTEXTO.md — Bitácora Compartida (Gemini, ChatGPT y Claude)
+
+## Visión General
+**Polyglot OS** es una plataforma local-first, ultra-ligera y modular para aprendizaje de idiomas y preparación de entrevistas técnicas.
+
+## Decisiones de Arquitectura Confirmadas
+- **Backend**: FastAPI (`backend/main.py`) con Python 3.14 (32-bit vía `py.exe` en Windows 11).
+- **TTS**: `edge-tts` en Python puro con caché `.mp3` en `backend/cache_audio/`.
+- **STT (Voz a Texto)**: Web Speech API nativa del navegador (Microsoft Edge en Windows 11) como motor principal 100% gratuito sin API keys, manteniendo interfaz modular.
+- **Frontend**: HTML5 + CSS3 con variables (Diseño Claro / SaaS limpio) + Vanilla JS + `localStorage`.
+
+## Estado de Fases
+- [x] **Fase 1**: Estructura base, `.gitignore`, `GEMINI.md`, `requirements.txt`, `iniciar.bat` y backend FastAPI (`/api/health`, `/api/languages`, `/api/content/{track_id}`, `/api/tts`, `/api/extract-url`).
+- [x] **Fase 2**: Dashboard claro SaaS (`index.html`, `styles.css`, `app.js`), selector de tracks, temporizador de estudio, algoritmo Anki SM-2 con `localStorage` y reproducción TTS.
+- [ ] **Fase 3**: Simulador completo de Entrevistas Tech con Web Speech API (grabación/transcripción en vivo, checklist STAR y respuestas modelo).
+- [ ] **Fase 4**: Lector completo de artículos, extractor de URLs en UI y ampliación de contenido (`en-tech-c1`).

@@ -1,0 +1,32 @@
+{
+  "tracks": [
+    {
+      "id": "en-tech-c1",
+      "name": "English US — Tech & Interviews (C1)",
+      "language_code": "en-US",
+      "tts_voice": "en-US-AndrewNeural",
+      "status": "active"
+    },
+    {
+      "id": "pt-tech-b2",
+      "name": "Português BR — Produto & Tech (B2)",
+      "language_code": "pt-BR",
+      "tts_voice": "pt-BR-AntonioNeural",
+      "status": "ready"
+    },
+    {
+      "id": "ja-tech-n3",
+      "name": "日本語 — エンジニア会話 (N3)",
+      "language_code": "ja-JP",
+      "tts_voice": "ja-JP-KeitaNeural",
+      "status": "ready"
+    },
+    {
+      "id": "de-tech-b2",
+      "name": "Deutsch — Software Engineering (B2)",
+      "language_code": "de-DE",
+      "tts_voice": "de-DE-ConradNeural",
+      "status": "ready"
+    }
+  ]
+}

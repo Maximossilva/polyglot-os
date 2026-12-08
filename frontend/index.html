@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyglot OS — Language & Tech Interview OS</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation / SaaS Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">P</div>
+        <div>
+          <h1 class="brand-title">Polyglot OS</h1>
+          <span class="brand-subtitle">Local-First Language &amp; Tech Prep</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="control-group">
+          <span class="control-label">Track</span>
+          <select id="trackSelect" class="select-input"></select>
+        </label>
+
+        <div class="timer-widget" title="Temporizador de sesión de estudio">
+          <span id="timerDisplay" class="timer-display">25:00</span>
+          <button id="timerToggleBtn" class="btn btn-primary btn-sm">Iniciar</button>
+          <button id="timerResetBtn" class="btn btn-ghost btn-sm">Reiniciar</button>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-label">Hoy</span>
+          <strong id="todayMinutes">0 min</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tabs-bar" role="tablist">
+      <button class="tab-btn active" data-tab="vocab" role="tab">Vocabulario (Anki SRS)</button>
+      <button class="tab-btn" data-tab="interviews" role="tab">Entrevistas Tech</button>
+      <button class="tab-btn" data-tab="readings" role="tab">Lectura &amp; URL</button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- TAB 1: Vocabulario SRS -->
+      <section id="tab-vocab" class="tab-panel active">
+        <div class="panel-header">
+          <div>
+            <h2>Mazo de Vocabulario Técnico</h2>
+            <p class="muted">Algoritmo Anki SM-2 con persistencia local y audio neuronal (`edge-tts`).</p>
+          </div>
+          <div class="deck-stats">
+            <span class="badge">Pendientes: <strong id="srsDueCount">0</strong></span>
+            <span class="badge badge-success">Dominadas: <strong id="srsMasteredCount">0</strong></span>
+          </div>
+        </div>
+
+        <div id="flashcardContainer" class="card flashcard">
+          <div class="flashcard-meta">
+            <span id="cardCategory" class="pill">Cargando...</span>
+            <button id="cardSpeakBtn" class="btn btn-secondary btn-sm">Escuchar (TTS)</button>
+          </div>
+
+          <h3 id="cardTerm" class="flashcard-term">—</h3>
+          <p id="cardPhonetic" class="flashcard-phonetic"></p>
+
+          <div id="cardAnswerBlock" class="flashcard-answer hidden">
+            <p id="cardDefinition" class="flashcard-definition"></p>
+            <blockquote id="cardExample" class="flashcard-example"></blockquote>
+          </div>
+
+          <div class="flashcard-actions">
+            <button id="revealAnswerBtn" class="btn btn-primary">Mostrar respuesta</button>
+            <div id="srsRatingButtons" class="srs-buttons hidden">
+              <button class="btn btn-danger" data-quality="1">Otra vez</button>
+              <button class="btn btn-warning" data-quality="3">Difícil</button>
+              <button class="btn btn-primary" data-quality="4">Bien</button>
+              <button class="btn btn-success" data-quality="5">Fácil</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Entrevistas Tech (Base para Fase 3) -->
+      <section id="tab-interviews" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Simulador de Entrevistas Tech</h2>
+            <p class="muted">Práctica oral con Web Speech API (Microsoft Edge) — listo para Fase 3.</p>
+          </div>
+        </div>
+        <div id="interviewsList" class="grid-list"></div>
+      </section>
+
+      <!-- TAB 3: Lectura & URL (Base para Fase 4) -->
+      <section id="tab-readings" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Lectura &amp; Extractor de URLs</h2>
+            <p class="muted">Lecturas curadas del track y extracción limpia de artículos — listo para Fase 4.</p>
+          </div>
+        </div>
+        <div id="readingsList" class="grid-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

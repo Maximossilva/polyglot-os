@@ -1,0 +1,22 @@
+[
+  {
+    "id": "int-01",
+    "type": "System Design",
+    "question": "How would you design a rate limiter for a public API?",
+    "key_points": [
+      "Clarify requirements (requests/sec, per-user vs per-IP)",
+      "Choose algorithm (Token Bucket vs Sliding Window)",
+      "Discuss distributed state (Redis + Lua scripts)"
+    ]
+  },
+  {
+    "id": "int-02",
+    "type": "Behavioral (STAR)",
+    "question": "Tell me about a time you resolved a critical production incident.",
+    "key_points": [
+      "Situation & impact",
+      "Mitigation first, root cause second",
+      "Post-mortem action items"
+    ]
+  }
+]

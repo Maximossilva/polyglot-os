@@ -1,0 +1,42 @@
+[
+  {
+    "id": "en-c1-01",
+    "term": "Idempotency",
+    "phonetic": "/ˌaɪ.dɛmˈpoʊ.tən.si/",
+    "category": "Distributed Systems",
+    "definition": "Propiedad de una operación que produce el mismo resultado aunque se ejecute múltiples veces.",
+    "example": "We added an idempotency key to the payment endpoint so retries never double-charge customers."
+  },
+  {
+    "id": "en-c1-02",
+    "term": "Backpressure",
+    "phonetic": "/ˈbækˌprɛʃ.ər/",
+    "category": "Architecture",
+    "definition": "Mecanismo para frenar o regular el flujo de datos cuando el consumidor no puede procesar al ritmo del productor.",
+    "example": "Using bounded queues helps apply backpressure before memory usage spikes."
+  },
+  {
+    "id": "en-c1-03",
+    "term": "Trade-off",
+    "phonetic": "/ˈtreɪd.ɔːf/",
+    "category": "System Design",
+    "definition": "Compromiso o balance entre dos características deseables pero incompatibles (ej. latencia vs. consistencia).",
+    "example": "Every caching layer introduces a trade-off between read speed and data freshness."
+  },
+  {
+    "id": "en-c1-04",
+    "term": "Graceful degradation",
+    "phonetic": "/ˈɡreɪs.fəl ˌdɛɡ.rəˈdeɪ.ʃən/",
+    "category": "Reliability",
+    "definition": "Capacidad de un sistema para seguir operando con funcionalidad reducida cuando falla un componente.",
+    "example": "If the recommendation service times out, we fall back to cached popular items for graceful degradation."
+  },
+  {
+    "id": "en-c1-05",
+    "term": "Bottleneck",
+    "phonetic": "/ˈbɒt.əl.nɛk/",
+    "category": "Performance",
+    "definition": "Punto de congestión que limita el rendimiento total de un sistema o flujo de trabajo.",
+    "example": "Profiling showed that synchronous database writes were our primary bottleneck."
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "read-01",
+    "level": "C1",
+    "title": "Designing for Failure in Distributed Systems",
+    "summary": "Por qué asumir fallos parciales de red y timeouts es esencial en arquitecturas modernas."
+  },
+  {
+    "id": "read-02",
+    "level": "C1",
+    "title": "Effective Code Reviews for Senior Engineers",
+    "summary": "Cómo dar feedback constructivo enfocado en mantenibilidad, claridad y riesgo."
+  }
+]
